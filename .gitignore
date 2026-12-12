@@ -50,3 +50,6 @@ application-local.properties
 
 # Local IntelliJ workspace settings
 .idea/workspace.xml
+
+# Ignore IntelliJ IDEA project configuration
+.idea/

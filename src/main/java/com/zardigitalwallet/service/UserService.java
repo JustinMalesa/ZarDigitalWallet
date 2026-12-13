@@ -2,6 +2,9 @@ package com.zardigitalwallet.service;
 
 import com.zardigitalwallet.dto.RegisterRequest;
 import com.zardigitalwallet.dto.RegisterResponse;
+import com.zardigitalwallet.ledger.LedgerAccount;
+import com.zardigitalwallet.ledger.LedgerAccountType;
+import com.zardigitalwallet.repository.LedgerAccountRepository;
 import com.zardigitalwallet.repository.UserRepository;
 import com.zardigitalwallet.repository.WalletRepository;
 import com.zardigitalwallet.user.User;
@@ -18,14 +21,18 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final WalletRepository walletRepository;
+    private final LedgerAccountRepository ledgerAccountRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository,
-                       WalletRepository walletRepository,
-                       PasswordEncoder passwordEncoder) {
+    public UserService(
+            UserRepository userRepository,
+            WalletRepository walletRepository,
+            LedgerAccountRepository ledgerAccountRepository,
+            PasswordEncoder passwordEncoder) {
 
         this.userRepository = userRepository;
         this.walletRepository = walletRepository;
+        this.ledgerAccountRepository = ledgerAccountRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -61,8 +68,23 @@ public class UserService {
         wallet.setBalance(BigDecimal.ZERO);
         wallet.setCurrency("ZAR");
 
-        // 6. Save the wallet
-        walletRepository.save(wallet);
+        Wallet savedWallet = walletRepository.save(wallet);
+
+        // 6. Create a ledger account for the customer's wallet
+        LedgerAccount ledgerAccount = new LedgerAccount();
+
+        ledgerAccount.setAccountCode(
+                "WALLET_" + savedWallet.getWalletId()
+        );
+        ledgerAccount.setAccountName(
+                "Customer Wallet Account - " + savedWallet.getWalletId()
+        );
+        ledgerAccount.setAccountType(
+                LedgerAccountType.CUSTOMER_WALLET
+        );
+        ledgerAccount.setWallet(savedWallet);
+
+        ledgerAccountRepository.save(ledgerAccount);
 
         // 7. Return safe registration details
         return new RegisterResponse(

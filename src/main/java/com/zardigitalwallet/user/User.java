@@ -30,6 +30,21 @@ public class User {
     public User() {
     }
 
+    // Automatically set timestamps before inserting a user
+    @PrePersist
+    protected void onCreate() {
+        LocalDateTime now = LocalDateTime.now();
+
+        createdAt = now;
+        updatedAt = now;
+    }
+
+    // Automatically update the modification timestamp
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
+
     // Getters and setters
 
     public Long getUserId() {

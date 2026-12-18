@@ -1,4 +1,4 @@
-package com.zardigitalwallet.security;
+package com.zardigitalwallet.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

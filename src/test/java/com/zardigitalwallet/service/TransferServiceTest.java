@@ -3,6 +3,7 @@ package com.zardigitalwallet.service;
 import com.zardigitalwallet.dto.TransferRequest;
 import com.zardigitalwallet.entry.EntryType;
 import com.zardigitalwallet.entry.WalletEntry;
+import com.zardigitalwallet.exception.ResourceNotFoundException;
 import com.zardigitalwallet.ledger.LedgerAccount;
 import com.zardigitalwallet.repository.LedgerAccountRepository;
 import com.zardigitalwallet.repository.WalletEntryRepository;
@@ -47,6 +48,7 @@ class TransferServiceTest {
     @InjectMocks
     private TransferService transferService;
 
+
     @Test
     void shouldRejectTransferToSelf() {
 
@@ -65,6 +67,7 @@ class TransferServiceTest {
                 walletEntryRepository
         );
     }
+
 
     @Test
     void shouldRejectTransferWhenBalanceIsInsufficient() {
@@ -108,6 +111,7 @@ class TransferServiceTest {
                 walletEntryRepository
         );
     }
+
 
     @Test
     void shouldCompleteSuccessfulTransfer() {
@@ -200,6 +204,7 @@ class TransferServiceTest {
         verify(walletRepository, times(2)).save(any(Wallet.class));
     }
 
+
     @Test
     void shouldRejectTransferWhenRecipientWalletDoesNotExist() {
 
@@ -219,7 +224,7 @@ class TransferServiceTest {
         request.setRecipientEmail("unknown@example.com");
         request.setAmount(new BigDecimal("100.00"));
 
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(ResourceNotFoundException.class,
                 () -> transferService.transfer(
                         "michael.test@example.com", request));
 

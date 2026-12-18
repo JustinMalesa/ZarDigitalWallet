@@ -166,12 +166,12 @@ class TransferIntegrationTest {
 
         // Register sender
         String senderRegistration = """
-            {
-                "fullName": "Sender Test",
-                "email": "%s",
-                "password": "Password123"
-            }
-            """.formatted(senderEmail);
+                {
+                    "fullName": "Sender Test",
+                    "email": "%s",
+                    "password": "Password123"
+                }
+                """.formatted(senderEmail);
 
         mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -180,12 +180,12 @@ class TransferIntegrationTest {
 
         // Register recipient
         String recipientRegistration = """
-            {
-                "fullName": "Recipient Test",
-                "email": "%s",
-                "password": "Password123"
-            }
-            """.formatted(recipientEmail);
+                {
+                    "fullName": "Recipient Test",
+                    "email": "%s",
+                    "password": "Password123"
+                }
+                """.formatted(recipientEmail);
 
         mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -194,11 +194,11 @@ class TransferIntegrationTest {
 
         // Login sender
         String senderLogin = """
-            {
-                "email": "%s",
-                "password": "Password123"
-            }
-            """.formatted(senderEmail);
+                {
+                    "email": "%s",
+                    "password": "Password123"
+                }
+                """.formatted(senderEmail);
 
         MvcResult loginResult = mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -214,11 +214,11 @@ class TransferIntegrationTest {
 
         // Attempt to transfer R100 without depositing money
         String transferRequest = """
-            {
-                "recipientEmail": "%s",
-                "amount": 100.00
-            }
-            """.formatted(recipientEmail);
+                {
+                    "recipientEmail": "%s",
+                    "amount": 100.00
+                }
+                """.formatted(recipientEmail);
 
         mockMvc.perform(post("/api/wallet/transfer")
                         .header("Authorization", "Bearer " + token)
@@ -234,12 +234,12 @@ class TransferIntegrationTest {
 
         // Register user
         String registrationRequest = """
-            {
-                "fullName": "Self Transfer Test",
-                "email": "%s",
-                "password": "Password123"
-            }
-            """.formatted(email);
+                {
+                    "fullName": "Self Transfer Test",
+                    "email": "%s",
+                    "password": "Password123"
+                }
+                """.formatted(email);
 
         mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -248,11 +248,11 @@ class TransferIntegrationTest {
 
         // Login user
         String loginRequest = """
-            {
-                "email": "%s",
-                "password": "Password123"
-            }
-            """.formatted(email);
+                {
+                    "email": "%s",
+                    "password": "Password123"
+                }
+                """.formatted(email);
 
         MvcResult loginResult = mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -268,11 +268,11 @@ class TransferIntegrationTest {
 
         // Attempt to transfer money to the same user's email
         String transferRequest = """
-            {
-                "recipientEmail": "%s",
-                "amount": 100.00
-            }
-            """.formatted(email);
+                {
+                    "recipientEmail": "%s",
+                    "amount": 100.00
+                }
+                """.formatted(email);
 
         mockMvc.perform(post("/api/wallet/transfer")
                         .header("Authorization", "Bearer " + token)
@@ -289,12 +289,12 @@ class TransferIntegrationTest {
 
         // Register sender
         String registrationRequest = """
-            {
-                "fullName": "Sender Test",
-                "email": "%s",
-                "password": "Password123"
-            }
-            """.formatted(senderEmail);
+                {
+                    "fullName": "Sender Test",
+                    "email": "%s",
+                    "password": "Password123"
+                }
+                """.formatted(senderEmail);
 
         mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -303,11 +303,11 @@ class TransferIntegrationTest {
 
         // Login sender
         String loginRequest = """
-            {
-                "email": "%s",
-                "password": "Password123"
-            }
-            """.formatted(senderEmail);
+                {
+                    "email": "%s",
+                    "password": "Password123"
+                }
+                """.formatted(senderEmail);
 
         MvcResult loginResult = mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -323,16 +323,16 @@ class TransferIntegrationTest {
 
         // Attempt to transfer money to an unregistered email
         String transferRequest = """
-            {
-                "recipientEmail": "%s",
-                "amount": 100.00
-            }
-            """.formatted(unknownEmail);
+                {
+                    "recipientEmail": "%s",
+                    "amount": 100.00
+                }
+                """.formatted(unknownEmail);
 
         mockMvc.perform(post("/api/wallet/transfer")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(transferRequest))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isNotFound());
     }
 }

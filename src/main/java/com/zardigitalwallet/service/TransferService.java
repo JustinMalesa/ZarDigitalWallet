@@ -4,6 +4,7 @@ import com.zardigitalwallet.dto.TransferRequest;
 import com.zardigitalwallet.dto.TransferResponse;
 import com.zardigitalwallet.entry.EntryType;
 import com.zardigitalwallet.entry.WalletEntry;
+import com.zardigitalwallet.exception.ResourceNotFoundException;
 import com.zardigitalwallet.ledger.LedgerAccount;
 import com.zardigitalwallet.repository.LedgerAccountRepository;
 import com.zardigitalwallet.repository.WalletEntryRepository;
@@ -88,7 +89,7 @@ public class TransferService {
                 .filter(wallet -> wallet.getUser().getEmail()
                         .equalsIgnoreCase(senderEmail))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Sender wallet not found."
                 ));
 
@@ -97,7 +98,7 @@ public class TransferService {
                 .filter(wallet -> wallet.getUser().getEmail()
                         .equalsIgnoreCase(recipientEmail))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Recipient wallet not found."
                 ));
 

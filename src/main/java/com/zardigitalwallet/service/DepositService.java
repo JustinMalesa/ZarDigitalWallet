@@ -4,6 +4,7 @@ import com.zardigitalwallet.dto.DepositRequest;
 import com.zardigitalwallet.dto.DepositResponse;
 import com.zardigitalwallet.entry.EntryType;
 import com.zardigitalwallet.entry.WalletEntry;
+import com.zardigitalwallet.exception.ResourceNotFoundException;
 import com.zardigitalwallet.ledger.LedgerAccount;
 import com.zardigitalwallet.repository.LedgerAccountRepository;
 import com.zardigitalwallet.repository.WalletEntryRepository;
@@ -59,9 +60,9 @@ public class DepositService {
         // 2. Find and lock the customer's wallet
         Wallet wallet = walletRepository
                 .findByUserEmailForUpdate(email)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Wallet not found."
-                ));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Wallet not found.")
+                );
 
         // 3. Find the system funding account
         LedgerAccount systemAccount = ledgerAccountRepository

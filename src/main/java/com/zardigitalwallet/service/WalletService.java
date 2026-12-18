@@ -1,8 +1,10 @@
 package com.zardigitalwallet.service;
 
 import com.zardigitalwallet.dto.WalletResponse;
+import com.zardigitalwallet.exception.ResourceNotFoundException;
 import com.zardigitalwallet.repository.WalletRepository;
 import com.zardigitalwallet.wallet.Wallet;
+
 import org.springframework.stereotype.Service;
 
 @Service
@@ -18,7 +20,7 @@ public class WalletService {
 
         Wallet wallet = walletRepository.findByUserEmail(email)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Wallet not found."));
+                        new ResourceNotFoundException("Wallet not found."));
 
         return new WalletResponse(
                 wallet.getWalletId(),

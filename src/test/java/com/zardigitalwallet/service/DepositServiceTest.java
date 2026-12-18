@@ -4,6 +4,7 @@ import com.zardigitalwallet.dto.DepositRequest;
 import com.zardigitalwallet.dto.DepositResponse;
 import com.zardigitalwallet.entry.EntryType;
 import com.zardigitalwallet.entry.WalletEntry;
+import com.zardigitalwallet.exception.ResourceNotFoundException;
 import com.zardigitalwallet.ledger.LedgerAccount;
 import com.zardigitalwallet.repository.LedgerAccountRepository;
 import com.zardigitalwallet.repository.WalletEntryRepository;
@@ -90,7 +91,7 @@ class DepositServiceTest {
         DepositRequest request = new DepositRequest();
         request.setAmount(new BigDecimal("100.00"));
 
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(ResourceNotFoundException.class,
                 () -> depositService.deposit(
                         "unknown@example.com", request));
 

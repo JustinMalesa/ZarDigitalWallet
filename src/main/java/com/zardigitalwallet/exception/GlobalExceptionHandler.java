@@ -2,6 +2,7 @@ package com.zardigitalwallet.exception;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.AuthenticationException;
@@ -23,18 +24,22 @@ public class GlobalExceptionHandler {
 
     // Handle validation errors
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, String>> handleValidationErrors(
+    public ResponseEntity<Map<String, Object>> handleValidationErrors(
             MethodArgumentNotValidException exception) {
 
-        Map<String, String> errors = new HashMap<>();
+        Map<String, String> fieldErrors = new HashMap<>();
 
         exception.getBindingResult().getFieldErrors().forEach(error ->
-                errors.put(error.getField(), error.getDefaultMessage())
+                fieldErrors.put(error.getField(), error.getDefaultMessage())
         );
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("message", "Validation failed.");
+        response.put("errors", fieldErrors);
 
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
-                .body(errors);
+                .body(response);
     }
 
     // Handle authentication errors
@@ -47,6 +52,34 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity
                 .status(HttpStatus.UNAUTHORIZED)
+                .body(error);
+    }
+
+    // Handle resources that cannot be found
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleResourceNotFound(
+            ResourceNotFoundException exception) {
+
+        Map<String, String> error = new HashMap<>();
+        error.put("message", exception.getMessage());
+
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(error);
+    }
+
+    // Handle duplicate records and database constraint violations
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, String>> handleDataIntegrityViolation(
+            DataIntegrityViolationException exception) {
+
+        logger.warn("Database constraint violation occurred.", exception);
+
+        Map<String, String> error = new HashMap<>();
+        error.put("message", "The request conflicts with existing data.");
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
                 .body(error);
     }
 
@@ -69,7 +102,8 @@ public class GlobalExceptionHandler {
             HttpRequestMethodNotSupportedException exception) {
 
         Map<String, String> error = new HashMap<>();
-        error.put("message", "The requested HTTP method is not supported for this endpoint.");
+        error.put("message",
+                "The requested HTTP method is not supported for this endpoint.");
 
         return ResponseEntity
                 .status(HttpStatus.METHOD_NOT_ALLOWED)
@@ -82,8 +116,8 @@ public class GlobalExceptionHandler {
             MissingServletRequestParameterException exception) {
 
         Map<String, String> error = new HashMap<>();
-        error.put("message", "Required parameter is missing: " +
-                exception.getParameterName());
+        error.put("message",
+                "Required parameter is missing: " + exception.getParameterName());
 
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
@@ -96,7 +130,8 @@ public class GlobalExceptionHandler {
             HttpMessageNotReadableException exception) {
 
         Map<String, String> error = new HashMap<>();
-        error.put("message", "Request body is missing or contains invalid JSON.");
+        error.put("message",
+                "Request body is missing or contains invalid JSON.");
 
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)

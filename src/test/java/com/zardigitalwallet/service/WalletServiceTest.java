@@ -1,6 +1,7 @@
 package com.zardigitalwallet.service;
 
 import com.zardigitalwallet.dto.WalletResponse;
+import com.zardigitalwallet.exception.ResourceNotFoundException;
 import com.zardigitalwallet.repository.WalletRepository;
 import com.zardigitalwallet.wallet.Wallet;
 
@@ -27,7 +28,6 @@ class WalletServiceTest {
     @InjectMocks
     private WalletService walletService;
 
-
     @Test
     void shouldRetrieveWalletBalanceSuccessfully() {
 
@@ -52,7 +52,6 @@ class WalletServiceTest {
                 .findByUserEmail("michael.test@example.com");
     }
 
-
     @Test
     void shouldFindWalletUsingCorrectEmail() {
 
@@ -76,7 +75,6 @@ class WalletServiceTest {
         verify(walletRepository).findByUserEmail(email);
     }
 
-
     @Test
     void shouldThrowExceptionWhenWalletDoesNotExist() {
 
@@ -87,13 +85,14 @@ class WalletServiceTest {
                 .thenReturn(Optional.empty());
 
         // Act and Assert
-        IllegalArgumentException exception = assertThrows(
-                IllegalArgumentException.class,
+        ResourceNotFoundException exception = assertThrows(
+                ResourceNotFoundException.class,
                 () -> walletService.getWalletBalance(email)
         );
 
         assertEquals("Wallet not found.", exception.getMessage());
 
-        verify(walletRepository, times(1)).findByUserEmail(email);
+        verify(walletRepository, times(1))
+                .findByUserEmail(email);
     }
 }

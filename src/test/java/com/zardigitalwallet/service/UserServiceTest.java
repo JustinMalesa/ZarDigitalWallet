@@ -265,4 +265,52 @@ class UserServiceTest {
         );
         assertEquals(20L, savedAccount.getWallet().getWalletId());
     }
+
+    @Test
+    void shouldNormaliseEmailBeforeRegisteringUser() {
+
+        // Arrange
+        RegisterRequest request = new RegisterRequest();
+        request.setFullName("Justin Test");
+        request.setEmail("  Justin.Test@Example.com  ");
+        request.setPassword("Password123");
+
+        when(userRepository.existsByEmail("justin.test@example.com"))
+                .thenReturn(false);
+
+        when(passwordEncoder.encode("Password123"))
+                .thenReturn("hashedPassword");
+
+        when(userRepository.save(any(User.class)))
+                .thenAnswer(invocation -> {
+                    User user = invocation.getArgument(0);
+                    user.setUserId(3L);
+                    return user;
+                });
+
+        when(walletRepository.save(any(Wallet.class)))
+                .thenAnswer(invocation -> {
+                    Wallet wallet = invocation.getArgument(0);
+                    wallet.setWalletId(30L);
+                    return wallet;
+                });
+
+        // Act
+        RegisterResponse response = userService.registerUser(request);
+
+        // Assert
+        assertEquals("justin.test@example.com", response.getEmail());
+
+        ArgumentCaptor<User> userCaptor =
+                ArgumentCaptor.forClass(User.class);
+
+        verify(userRepository).save(userCaptor.capture());
+
+        assertEquals(
+                "justin.test@example.com",
+                userCaptor.getValue().getEmail()
+        );
+
+        verify(userRepository).existsByEmail("justin.test@example.com");
+    }
 }

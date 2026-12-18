@@ -1,3 +1,4 @@
+
 package com.zardigitalwallet.service;
 
 import com.zardigitalwallet.dto.RegisterRequest;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.Locale;
 
 @Service
 public class UserService {
@@ -39,29 +41,32 @@ public class UserService {
     @Transactional
     public RegisterResponse registerUser(RegisterRequest request) {
 
-        // 1. Check whether the email is already registered
-        if (userRepository.existsByEmail(request.getEmail())) {
+        // 1. Normalise the email address
+        String email = request.getEmail().trim().toLowerCase(Locale.ROOT);
+
+        // 2. Check whether the email is already registered
+        if (userRepository.existsByEmail(email)) {
             throw new IllegalArgumentException(
                     "An account with this email already exists."
             );
         }
 
-        // 2. Create a new user
+        // 3. Create a new user
         User user = new User();
 
         user.setFullName(request.getFullName());
-        user.setEmail(request.getEmail());
+        user.setEmail(email);
 
-        // 3. Hash the password before saving
+        // 4. Hash the password before saving
         String hashedPassword =
                 passwordEncoder.encode(request.getPassword());
 
         user.setPasswordHash(hashedPassword);
 
-        // 4. Save the user
+        // 5. Save the user
         User savedUser = userRepository.save(user);
 
-        // 5. Create a wallet for the new user
+        // 6. Create a wallet for the new user
         Wallet wallet = new Wallet();
 
         wallet.setUser(savedUser);
@@ -70,23 +75,26 @@ public class UserService {
 
         Wallet savedWallet = walletRepository.save(wallet);
 
-        // 6. Create a ledger account for the customer's wallet
+        // 7. Create a ledger account for the customer's wallet
         LedgerAccount ledgerAccount = new LedgerAccount();
 
         ledgerAccount.setAccountCode(
                 "WALLET_" + savedWallet.getWalletId()
         );
+
         ledgerAccount.setAccountName(
                 "Customer Wallet Account - " + savedWallet.getWalletId()
         );
+
         ledgerAccount.setAccountType(
                 LedgerAccountType.CUSTOMER_WALLET
         );
+
         ledgerAccount.setWallet(savedWallet);
 
         ledgerAccountRepository.save(ledgerAccount);
 
-        // 7. Return safe registration details
+        // 8. Return safe registration details
         return new RegisterResponse(
                 savedUser.getUserId(),
                 savedUser.getFullName(),

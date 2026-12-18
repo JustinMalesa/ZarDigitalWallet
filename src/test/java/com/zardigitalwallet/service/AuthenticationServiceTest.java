@@ -129,4 +129,39 @@ class AuthenticationServiceTest {
         verify(passwordEncoder, never()).matches(anyString(), anyString());
         verify(jwtService, never()).generateToken(anyString());
     }
+
+    @Test
+    void shouldNormaliseEmailBeforeLogin() {
+
+        // Arrange
+        User user = new User();
+        user.setUserId(3L);
+        user.setFullName("Justin Test");
+        user.setEmail("justin.test@example.com");
+        user.setPasswordHash("hashedPassword");
+
+        LoginRequest request = new LoginRequest();
+        request.setEmail("  Justin.Test@Example.com  ");
+        request.setPassword("Password123");
+
+        when(userRepository.findByEmail("justin.test@example.com"))
+                .thenReturn(Optional.of(user));
+
+        when(passwordEncoder.matches("Password123", "hashedPassword"))
+                .thenReturn(true);
+
+        when(jwtService.generateToken("justin.test@example.com"))
+                .thenReturn("mock-jwt-token");
+
+        // Act
+        LoginResponse response = authenticationService.login(request);
+
+        // Assert
+        assertEquals("justin.test@example.com", response.getEmail());
+        assertEquals("mock-jwt-token", response.getToken());
+
+        verify(userRepository).findByEmail("justin.test@example.com");
+        verify(passwordEncoder).matches("Password123", "hashedPassword");
+        verify(jwtService).generateToken("justin.test@example.com");
+    }
 }
